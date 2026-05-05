@@ -1,0 +1,27 @@
+{
+    "name": "ww-chartjs",
+    "version": "1.0.0",
+    "description": "Unified Chart.js custom element for WeWeb. Props mirror the chartjs.org config (type, data, options) so docs snippets paste in directly.",
+    "scripts": {
+        "serve": "weweb serve",
+        "build": "weweb build",
+        "test": "vitest run",
+        "test:watch": "vitest"
+    },
+    "dependencies": {
+        "chart.js": "^4.4.0",
+        "chartjs-adapter-date-fns": "^3.0.0",
+        "chartjs-plugin-annotation": "^3.0.1",
+        "chartjs-plugin-datalabels": "^2.2.0",
+        "chartjs-plugin-zoom": "^2.0.1",
+        "date-fns": "^3.0.0"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^5.0.0",
+        "@vue/test-utils": "2.4.6",
+        "@weweb/cli": "latest",
+        "canvas": "^2.11.2",
+        "jsdom": "^25.0.0",
+        "vitest": "^2.1.0"
+    }
+}
