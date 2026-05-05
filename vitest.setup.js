@@ -1,7 +1,8 @@
 import { vi } from 'vitest';
+import 'vitest-canvas-mock';
 import { ref } from 'vue';
 
-// jsdom doesn't ship ResizeObserver. Chart.js uses it for responsive sizing.
+// happy-dom doesn't ship ResizeObserver. Chart.js uses it for responsive sizing.
 // A no-op stub is enough for tests — Chart.js never relies on the callback firing.
 class ResizeObserverStub {
     observe() {}

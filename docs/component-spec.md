@@ -89,7 +89,7 @@ Vue 3 **Options API** — matches the convention of the predecessor `chartjs-*` 
 - `tests/unit/event-payload.test.js` — `buildEventPayload` shape; `dataX`/`dataY = null` when chart has no scales.
 - `tests/smoke/examples.test.js` — for each fixture in `tests/fixtures/examples.js` (the 11 examples from `docs/examples.md`), mounts the component, inits a real Chart.js, asserts no errors logged, and verifies the toggled plugins actually attached. This regression-net would have caught the `setContext is not a function` and `Cannot read properties of undefined (reading 'borderCapStyle')` bugs.
 
-Test environment: `jsdom` + `node-canvas` (for a real 2D context) + a small `wwLib` stub in `vitest.setup.js`.
+Test environment: `happy-dom` + `vitest-canvas-mock` (pure-JS canvas stub — no native build required, so the WeWeb component-builder lambda can `npm install` cleanly) + a small `wwLib` stub in `vitest.setup.js`.
 
 ## Runtime dependencies
 
