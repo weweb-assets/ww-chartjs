@@ -199,7 +199,8 @@
         "`chart:click.dataX` and `chart:click.dataY` are `null` for charts that have no cartesian scales (pie, doughnut, radar, polarArea). Use `points[0]` instead to identify the hit slice.",
         "The chartjs-adapter-date-fns adapter is always loaded. To plot a time axis, set `options.scales.x = { type: 'time', time: { unit: 'month' } }` (or any other unit) — no extra prop is required.",
         "`enableDatalabels`, `enableAnnotation`, and `enableZoom` only register their plugins for this chart instance. Configure plugin behaviour under `options.plugins.datalabels`, `options.plugins.annotation`, or `options.plugins.zoom` respectively.",
-        "In editor mode, Chart.js animations are forced off internally to avoid a singleton-Animator race during rapid prop edits. In published pages, animations honour Chart.js defaults — set `options.animation = false` explicitly if you want animations off in production."
+        "In editor mode, Chart.js animations are forced off internally to avoid a singleton-Animator race during rapid prop edits. In published pages, animations honour Chart.js defaults — set `options.animation = false` explicitly if you want animations off in production.",
+        "Do not set `hoverBackgroundColor`, `hoverBorderColor`, or any hover-variant color to `transparent`, `rgba(0,0,0,0)`, or a CSS `var(--…)` string. Either omit them entirely (Chart.js auto-computes a suitable hover tint from `backgroundColor`) or use a slightly darker/more saturated hex variant of the base color."
     ],
     "examples": [
         {

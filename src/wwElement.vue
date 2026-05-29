@@ -53,6 +53,7 @@ export default {
             chartInstance: null,
             canvasEl: null,
             recreatePending: false,
+            chartInitialized: false,
         };
     },
     computed: {
@@ -92,7 +93,10 @@ export default {
             if (!this.content?.enableDatalabels) pluginGates.datalabels = false;
             if (!this.content?.enableAnnotation) pluginGates.annotation = false;
             if (!this.content?.enableZoom) pluginGates.zoom = false;
-            const mergedPlugins = { ...userPlugins, ...pluginGates };
+            const rawMerged = { ...userPlugins, ...pluginGates };
+            const mergedPlugins = Object.fromEntries(
+                Object.entries(rawMerged).map(([k, v]) => [k, v === null || v === undefined ? false : v])
+            );
             return {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -137,7 +141,10 @@ export default {
         'content.data': {
             deep: true,
             handler() {
-                if (!this.chartInstance || !this.chartInstance.ctx) return;
+                if (!this.chartInstance || !this.chartInstance.ctx) {
+                    if (this.chartInitialized) this.recreateChart();
+                    return;
+                }
                 try {
                     this.chartInstance.data = this.chartData;
                     this.chartInstance.update();
@@ -152,7 +159,10 @@ export default {
         'content.options': {
             deep: true,
             handler() {
-                if (!this.chartInstance || !this.chartInstance.ctx) return;
+                if (!this.chartInstance || !this.chartInstance.ctx) {
+                    if (this.chartInitialized) this.recreateChart();
+                    return;
+                }
                 try {
                     this.chartInstance.options = this.mergedOptions;
                     this.chartInstance.update();
@@ -204,12 +214,14 @@ export default {
 
             try {
                 this.chartInstance = new Chart(canvas, this.chartConfig);
+                this.chartInitialized = true;
                 this.setIsReady(true);
                 this.$emit('trigger-event', { name: 'chart:ready', event: {} });
             } catch (err) {
                 /* wwEditor:start */
                 console.error('[ww-chartjs] Failed to init chart:', err);
                 /* wwEditor:end */
+                this.chartInitialized = true;
             }
         },
         destroyChart() {
