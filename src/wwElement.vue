@@ -54,6 +54,7 @@ export default {
             canvasEl: null,
             recreatePending: false,
             chartInitialized: false,
+            resizeObserver: null,
         };
     },
     computed: {
@@ -176,9 +177,13 @@ export default {
         },
     },
     mounted() {
-        this.$nextTick(() => this.initChart());
+        this.$nextTick(() => {
+            this.initChart();
+            this.observeContainerResize();
+        });
     },
     beforeUnmount() {
+        this.disconnectContainerResize();
         this.destroyChart();
     },
     methods: {
@@ -235,6 +240,27 @@ export default {
             }
             this.canvasEl = null;
             this.setIsReady(false);
+        },
+        observeContainerResize() {
+            const container = this.$refs.containerRef;
+            if (!container || this.resizeObserver) return;
+            const win = wwLib.getFrontWindow();
+            const ResizeObserverCtor = win?.ResizeObserver
+                || (typeof ResizeObserver !== 'undefined' ? ResizeObserver : null);
+            if (!ResizeObserverCtor) return;
+            this.resizeObserver = new ResizeObserverCtor(() => {
+                if (!this.chartInstance || !this.chartInstance.ctx) return;
+                if (container.clientWidth > 0 && container.clientHeight > 0) {
+                    try { this.chartInstance.resize(); } catch (e) { /* noop */ }
+                }
+            });
+            this.resizeObserver.observe(container);
+        },
+        disconnectContainerResize() {
+            if (this.resizeObserver) {
+                try { this.resizeObserver.disconnect(); } catch (e) { /* noop */ }
+                this.resizeObserver = null;
+            }
         },
         recreateChart() {
             // Coalesce: if multiple watchers fire in the same tick (e.g. WeWeb populating
