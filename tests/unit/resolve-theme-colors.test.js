@@ -69,4 +69,41 @@ describe('resolveThemeColors', () => {
         const out = resolveThemeColors({ borderColor: colorFn }, root);
         expect(out.borderColor).toBe(colorFn);
     });
+
+    it('resolves tokens in options-level colors (scales, legend, datalabels, annotations)', () => {
+        root.style.setProperty('--color-primary', '#0f172a');
+        const options = {
+            scales: {
+                y: {
+                    ticks: { color: 'var(--color-primary,#000000)' },
+                    grid: { color: 'var(--color-unknown,#e5e7eb)' },
+                },
+            },
+            plugins: {
+                legend: { labels: { color: 'var(--color-primary,#000000)' } },
+                datalabels: { color: 'var(--color-primary,#000000)' },
+                annotation: { annotations: { line1: { borderColor: 'var(--color-primary,#000000)' } } },
+            },
+        };
+        const out = resolveThemeColors(options, root);
+        expect(out.scales.y.ticks.color).toBe('#0f172a');
+        expect(out.scales.y.grid.color).toBe('#e5e7eb');
+        expect(out.plugins.legend.labels.color).toBe('#0f172a');
+        expect(out.plugins.datalabels.color).toBe('#0f172a');
+        expect(out.plugins.annotation.annotations.line1.borderColor).toBe('#0f172a');
+    });
+
+    it('resolves per-slice color arrays used by pie/doughnut/polarArea datasets', () => {
+        root.style.setProperty('--color-primary', '#111111');
+        root.style.setProperty('--color-accent', '#222222');
+        const out = resolveThemeColors(
+            {
+                datasets: [
+                    { backgroundColor: ['var(--color-primary,#000000)', 'var(--color-accent,#000000)', '#333333'] },
+                ],
+            },
+            root
+        );
+        expect(out.datasets[0].backgroundColor).toEqual(['#111111', '#222222', '#333333']);
+    });
 });

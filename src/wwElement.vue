@@ -212,8 +212,7 @@ export default {
     methods: {
         themedRoot() {
             try {
-                return this.$refs.containerRef?.ownerDocument?.documentElement
-                    || wwLib.getFrontDocument().documentElement;
+                return this.$refs.containerRef || wwLib.getFrontDocument().documentElement;
             } catch (e) {
                 return null;
             }
