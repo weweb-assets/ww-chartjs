@@ -9,6 +9,7 @@ import ChartDataLabels from 'chartjs-plugin-datalabels';
 import annotationPlugin from 'chartjs-plugin-annotation';
 import zoomPlugin from 'chartjs-plugin-zoom';
 import { deepToRaw } from './lib/deepToRaw.js';
+import { resolveThemeColors } from './lib/resolveThemeColors.js';
 
 // Plugins are registered globally so their `afterRegister` hook fires —
 // chartjs-plugin-annotation requires this to register its element types
@@ -67,18 +68,29 @@ export default {
         chartType() {
             return this.content?.type || 'bar';
         },
+        activeThemeSignal() {
+            try {
+                return wwLib.globalContext?.colors ?? null;
+            } catch (e) {
+                return null;
+            }
+        },
         chartData() {
             const data = this.content?.data;
             if (!data || typeof data !== 'object') return { labels: [], datasets: [] };
             const raw = deepToRaw(data);
-            return {
+            void this.activeThemeSignal;
+            return resolveThemeColors({
                 labels: Array.isArray(raw.labels) ? raw.labels : [],
                 datasets: Array.isArray(raw.datasets) ? raw.datasets : [],
-            };
+            }, this.themedRoot());
         },
         mergedOptions() {
             const rawUserOptions = this.content?.options;
-            const userOptions = (rawUserOptions && typeof rawUserOptions === 'object') ? deepToRaw(rawUserOptions) : {};
+            void this.activeThemeSignal;
+            const userOptions = (rawUserOptions && typeof rawUserOptions === 'object')
+                ? resolveThemeColors(deepToRaw(rawUserOptions), this.themedRoot())
+                : {};
             const userOnClick = typeof userOptions.onClick === 'function' ? userOptions.onClick : null;
             const userOnHover = typeof userOptions.onHover === 'function' ? userOptions.onHover : null;
             // Editor mode: disable Chart.js animations to avoid the singleton-Animator
@@ -174,6 +186,22 @@ export default {
                 }
             },
         },
+        activeThemeSignal() {
+            if (!this.chartInstance || !this.chartInstance.ctx) {
+                if (this.chartInitialized) this.recreateChart();
+                return;
+            }
+            try {
+                this.chartInstance.data = this.chartData;
+                this.chartInstance.options = this.mergedOptions;
+                this.chartInstance.update();
+            } catch (e) {
+                /* wwEditor:start */
+                console.warn('[ww-chartjs] theme update failed, recreating:', e);
+                /* wwEditor:end */
+                this.recreateChart();
+            }
+        },
     },
     mounted() {
         this.$nextTick(() => this.initChart());
@@ -182,6 +210,13 @@ export default {
         this.destroyChart();
     },
     methods: {
+        themedRoot() {
+            try {
+                return this.$refs.containerRef || wwLib.getFrontDocument().documentElement;
+            } catch (e) {
+                return null;
+            }
+        },
         ensureCanvas() {
             const container = this.$refs.containerRef;
             if (!container) return null;
