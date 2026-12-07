@@ -3,6 +3,7 @@
 </template>
 
 <script>
+import { markRaw } from 'vue';
 import { Chart, registerables } from 'chart.js';
 import 'chartjs-adapter-date-fns';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
@@ -248,7 +249,11 @@ export default {
             }
 
             try {
-                this.chartInstance = new Chart(canvas, this.chartConfig);
+                // markRaw: stored in `data`, the chart was read back as a Vue Proxy, and `destroy()` called on the
+                // Proxy left the raw chart in Chart.js's shared animator. A chart destroyed while it animated (a
+                // `v-if` that hides it, a recreate right after mount) was then drawn with no canvas context: the
+                // animator threw "Cannot read properties of null (reading 'save')" and stopped for every chart.
+                this.chartInstance = markRaw(new Chart(canvas, this.chartConfig));
                 this.chartInitialized = true;
                 this.setIsReady(true);
                 this.$emit('trigger-event', { name: 'chart:ready', event: {} });
