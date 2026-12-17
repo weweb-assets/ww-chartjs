@@ -70,3 +70,19 @@ describe('deepToRaw', () => {
         expect(r.nested.value).toBe(1);
     });
 });
+
+describe('deepToRaw inside a computed', () => {
+    it('recomputes when a nested value changes', async () => {
+        const { computed } = await import('vue');
+        const content = reactive({ data: { datasets: [{ data: [1, 2] }], meta: { label: 'a' } } });
+        const copy = computed(() => deepToRaw(content.data));
+        expect(copy.value.datasets[0].data).toEqual([1, 2]);
+        content.data.datasets[0].data = [3, 4];
+        expect(copy.value.datasets[0].data).toEqual([3, 4]);
+        content.data.meta.label = 'b';
+        expect(copy.value.meta.label).toBe('b');
+        content.data.meta.extra = true;
+        expect(copy.value.meta.extra).toBe(true);
+        expect(isProxy(copy.value.meta)).toBe(false);
+    });
+});
